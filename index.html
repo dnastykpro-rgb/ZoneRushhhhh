@@ -293,21 +293,24 @@ function startMatch() {
     for (let i = 0; i = GRID_SIZE || gz < 0 || gz >= GRID_SIZE) return;
     const pos = gridToWorld(gx, gz);
     if (Math.hypot(pos.x, pos.z) > ARENA_RADIUS - 0.5) return;
-    if (territoryGrid[gx][gz] === entity) return;
 
-    territoryGrid[gx][gz] = entity;
+    const rowGrid = territoryGrid.at(gx);
+    const rowMesh = territoryMeshes.at(gx);
+    if (rowGrid.at(gz) === entity) return;
 
-    if (!territoryMeshes[gx][gz]) {
+    rowGrid.splice(gz, 1, entity);
+
+    if (!rowMesh.at(gz)) {
         const tile = new THREE.Mesh(
             new THREE.BoxGeometry(CELL_SIZE * 1.02, 0.16, CELL_SIZE * 1.02),
-            new THREE.MeshStandardMaterial({ color: COLORS[entity.colorIdx].hex })
+            new THREE.MeshStandardMaterial({ color: COLORS.at(entity.colorIdx).hex })
         );
         tile.position.set(pos.x, 0.08, pos.z);
         arenaGroup.add(tile);
-        territoryMeshes[gx][gz] = tile;
+        rowMesh.splice(gz, 1, tile);
     } else {
-        territoryMeshes[gx][gz].material.color.setHex(COLORS[entity.colorIdx].hex);
-        territoryMeshes[gx][gz].visible = true;
+        rowMesh.at(gz).material.color.setHex(COLORS.at(entity.colorIdx).hex);
+        rowMesh.at(gz).visible = true;
     }
 }
         
