@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ZoneRush</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 3D мир на весь экран (и меню-подиум, и арена) -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- 1. ОКНО ВВОДА НИКА ПРИ ПЕРВОМ ВХОДЕ -->
+    <div id="nickname-modal" class="overlay hidden">
+        <div class="modal-card pop-in">
+            <h2>Добро пожаловать в <span class="accent">ZoneRush</span>!</h2>
+            <p>Придумай никнейм для арены:</p>
+            <input type="text" id="nickname-input" placeholder="Твой ник..." maxlength="12" autocomplete="off">
+            <button id="save-nickname-btn" class="btn btn-primary pulse">ПРОДОЛЖИТЬ</button>
+        </div>
+    </div>
+
+    <!-- 2. ГЛАВНОЕ МЕНЮ -->
+    <div id="main-menu" class="screen hidden">
+        <div class="top-bar">
+            <div class="player-badge" id="change-nick-trigger" title="Нажми, чтобы сменить ник">
+                <span class="avatar-dot"></span>
+                <span id="display-nickname">Player</span>
+            </div>
+        </div>
+
+        <div class="logo-container">
+            <h1 class="game-title">ZONE<span>RUSH</span></h1>
+        </div>
+
+        <div class="menu-bottom">
+            <button id="open-wardrobe-btn" class="btn btn-secondary">
+                👕 ГАРДЕРОБ
+            </button>
+            <button id="play-btn" class="btn btn-play pulse">
+                ▶ ИГРАТЬ
+            </button>
+        </div>
+    </div>
+
+    <!-- 3. ГАРДЕРОБ (КАСТОМИЗАЦИЯ ПЕРСОНАЖА) -->
+    <div id="wardrobe-modal" class="overlay hidden">
+        <div class="wardrobe-panel slide-up">
+            <div class="wardrobe-header">
+                <h3>НАРЯД ПЕРСОНАЖА</h3>
+                <button id="close-wardrobe-btn" class="btn-close">✕</button>
+            </div>
+            
+            <div class="wardrobe-section">
+                <label>Раскраска:</label>
+                <div class="options-row" id="color-options">
+                    <!-- Кнопки цветов сгенерируются в game.js -->
+                </div>
+            </div>
+
+            <div class="wardrobe-section">
+                <label>Головной убор:</label>
+                <div class="options-row" id="hat-options">
+                    <!-- Кнопки шляп сгенерируются в game.js -->
+                </div>
+            </div>
+
+            <div class="wardrobe-section">
+                <label>Очки / Лицо:</label>
+                <div class="options-row" id="glasses-options">
+                    <!-- Кнопки очков сгенерируются в game.js -->
+                </div>
+            </div>
+
+            <button id="apply-skin-btn" class="btn btn-primary">ГОТОВО</button>
+        </div>
+    </div>
+
+    <!-- 4. ИГРОВОЙ ИНТЕРФЕЙС (АРЕНА + СТИК) -->
+    <div id="hud" class="screen hidden">
+        <div class="hud-top">
+            <div class="score-box">
+                Зона: <span id="zone-percent">0.0%</span>
+            </div>
+            <div class="leaderboard" id="leaderboard">
+                <div class="lb-title">ТОП ИГРОКОВ</div>
+                <div id="lb-list"></div>
+            </div>
+        </div>
+
+        <!-- Подсказка перед первым нажатием на стик -->
+        <div id="start-hint" class="start-hint">
+            Потяни стик внизу, чтобы поехать!
+        </div>
+
+        <!-- Стик снизу по центру экрана -->
+        <div id="joystick-zone">
+            <div id="joystick-base">
+                <div id="joystick-stick"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. ЭКРАН ОКОНЧАНИЯ МАТЧА -->
+    <div id="gameover-modal" class="overlay hidden">
+        <div class="modal-card pop-in">
+            <h2>ИГРА ОКОНЧЕНА</h2>
+            <p>Захвачено территории: <strong id="final-score">0%</strong></p>
+            <button id="restart-btn" class="btn btn-play pulse">ЕЩЁ РАЗ</button>
+            <button id="to-menu-btn" class="btn btn-secondary">В МЕНЮ</button>
+        </div>
+    </div>
+
+    <!-- Подключаем локальный Three.js и логику игры -->
+    <script src="three.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>
