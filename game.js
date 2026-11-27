@@ -65,7 +65,6 @@ function createCharacterMesh(colorIdx, hatIdx, glassesIdx) {
     const group = new THREE.Group();
     const colorData = COLORS[colorIdx % COLORS.length];
 
-    // Скругленный куб (тело)
     const matBody = new THREE.MeshStandardMaterial({ color: colorData.hex, roughness: 0.35 });
     const core = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), matBody);
     const bevelX = new THREE.Mesh(new THREE.BoxGeometry(1.52, 1.25, 1.25), matBody);
@@ -74,7 +73,6 @@ function createCharacterMesh(colorIdx, hatIdx, glassesIdx) {
     core.castShadow = true;
     group.add(core, bevelX, bevelY, bevelZ);
 
-    // Глаза
     const eyeWhite = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const eyeBlack = new THREE.MeshBasicMaterial({ color: 0x111111 });
 
@@ -86,8 +84,7 @@ function createCharacterMesh(colorIdx, hatIdx, glassesIdx) {
         group.add(eye, pupil);
     });
 
-    // Шляпы
-    if (hatIdx === 1) { // Корона
+    if (hatIdx === 1) {
         const gold = new THREE.MeshStandardMaterial({ color: 0xffd32a, metalness: 0.6, roughness: 0.2 });
         const base = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.25, 8), gold);
         base.position.y = 0.85;
@@ -98,21 +95,21 @@ function createCharacterMesh(colorIdx, hatIdx, glassesIdx) {
             spike.position.set(Math.cos(ang) * 0.32, 1.05, Math.sin(ang) * 0.32);
             group.add(spike);
         }
-    } else if (hatIdx === 2) { // Кепка
+    } else if (hatIdx === 2) {
         const capMat = new THREE.MeshStandardMaterial({ color: 0x2f3542 });
         const dome = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.35, 1.1), capMat);
         dome.position.y = 0.85;
         const visor = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.1, 0.65), capMat);
         visor.position.set(0, 0.72, 0.7);
         group.add(dome, visor);
-    } else if (hatIdx === 3) { // Цилиндр
+    } else if (hatIdx === 3) {
         const hatMat = new THREE.MeshStandardMaterial({ color: 0x1e272e });
         const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.75, 0.08, 16), hatMat);
         brim.position.y = 0.8;
         const top = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.65, 16), hatMat);
         top.position.y = 1.12;
         group.add(brim, top);
-    } else if (hatIdx === 4) { // Рожки
+    } else if (hatIdx === 4) {
         const hornMat = new THREE.MeshStandardMaterial({ color: 0xffffff });
         [-0.45, 0.45].forEach(x => {
             const horn = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.55, 8), hornMat);
@@ -122,18 +119,17 @@ function createCharacterMesh(colorIdx, hatIdx, glassesIdx) {
         });
     }
 
-    // Очки
-    if (glassesIdx === 1) { // Темные
+    if (glassesIdx === 1) {
         const glassMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
         const frame = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.34, 0.14), glassMat);
         frame.position.set(0, 0.15, 0.78);
         group.add(frame);
-    } else if (glassesIdx === 2) { // Монокль
+    } else if (glassesIdx === 2) {
         const gold = new THREE.MeshStandardMaterial({ color: 0xffd32a });
         const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.04, 8, 16), gold);
         ring.position.set(0.32, 0.15, 0.8);
         group.add(ring);
-    } else if (glassesIdx === 3) { // Кибер
+    } else if (glassesIdx === 3) {
         const neon = new THREE.MeshBasicMaterial({ color: 0x00f2fe });
         const visor = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.25, 0.15), neon);
         visor.position.set(0, 0.16, 0.78);
@@ -188,10 +184,8 @@ function startMatch() {
     territoryMeshes = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(null));
     entities = [];
 
-    // Спавн игрока
     playerEntity = spawnEntity(playerProfile.name, playerProfile.colorIdx, playerProfile.hatIdx, playerProfile.glassesIdx, false);
 
-    // Спавн 8 ботов
     for (let i = 0; i = GRID_SIZE || gz < 0 || gz >= GRID_SIZE) return;
     const pos = gridToWorld(gx, gz);
     if (Math.hypot(pos.x, pos.z) > ARENA_RADIUS - 0.5) return;
@@ -230,14 +224,21 @@ function captureZone(entity) {
 
     const visited = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
     const queue = [];
-    visited = true;
+    visited.fill(true, 0, 1);
+    queue.push({ cx: 0, cz: 0 });
+
+    const dirs = [
+        { dx: 1, dz: 0 },
+        { dx: -1, dz: 0 },
+        { dx: 0, dz: 1 },
+        { dx: 0, dz: -1 }
+    ];
 
     while (queue.length > 0) {
-        const [cx, cz] = queue.shift();
-        const dirs = [, [-1, 0],, [0, -1]];
-        for (const [dx, dz] of dirs) {
-            const nx = cx + dx;
-            const nz = cz + dz;
+        const curr = queue.shift();
+        for (const d of dirs) {
+            const nx = curr.cx + d.dx;
+            const nz = curr.cz + d.dz;
             if (nx >= 0 && nx < GRID_SIZE && nz >= 0 && nz  {
             if (gameState === 'PLAYING') {
                 const idx = entities.indexOf(entity);
@@ -375,7 +376,7 @@ function updateHUD() {
     ).join('');
 }
 
-// === УПРАВЛЕНИЕ СТИКОМ ===
+// === УПРАВЛЕНИЕ СТИКОМ (TOUCH + MOUSE) ===
 const joyZone = document.getElementById('joystick-zone');
 const joyStick = document.getElementById('joystick-stick');
 const maxDist = 36;
@@ -410,10 +411,14 @@ function resetJoy() {
 
 joyZone.addEventListener('touchstart', e => {
     joystickActive = true;
-    handleJoyMove(e.touches.clientX, e.touches.clientY);
+    const t = e.touches.item(0);
+    handleJoyMove(t.clientX, t.clientY);
 });
 window.addEventListener('touchmove', e => {
-    if (joystickActive) handleJoyMove(e.touches.clientX, e.touches.clientY);
+    if (joystickActive) {
+        const t = e.touches.item(0);
+        handleJoyMove(t.clientX, t.clientY);
+    }
 });
 window.addEventListener('touchend', resetJoy);
 
